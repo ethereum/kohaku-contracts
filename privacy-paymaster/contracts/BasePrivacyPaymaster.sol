@@ -175,6 +175,8 @@ abstract contract BasePrivacyPaymaster is BasePaymaster {
         PostOpContext memory ctx = abi.decode(context, (PostOpContext));
         uint256 gasCost = actualGasCost + ctx.postOpGasLimit * actualUserOpFeePerGas;
         uint256 refund = _refundAmount(ctx, gasCost);
+
+        if (refund == 0 && StorageSlot.getBooleanSlot(SIMULATE_SLOT).value) refund = ctx.feePaid;
         if (refund == 0) return;
 
         if (!_trySafeTransfer(ctx.feeToken, ctx.refundRecipient, refund)) {
